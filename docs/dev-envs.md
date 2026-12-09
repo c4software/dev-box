@@ -144,7 +144,10 @@ released upstream yet (a few minutes, the first time), and installs
 `pymobiledevice3` (in `~/pymobile3-venv`), `rcodesign` and `ipsw`. Once the
 SDK is in, it adds what the SDK of xtool lacks: the SwiftData and
 `#Predicate` macros, and Linux stand-ins for `actool`, `ibtool`,
-`xcstringstool` and `momc`. Its scripts are on the PATH, run under `mise x` so
+`xcstringstool` and `momc`, and CocoaPods for the Flutter plugins that only
+have a podspec (a portable Ruby inside the clone, `pod` in `~/.local/bin`;
+`OMARCHY_APPLE_COCOAPODS=0` skips it, `install-toolchain.sh --cocoapods` adds
+it later). Its scripts are on the PATH, run under `mise x` so
 they find the Swift of mise: `install-toolchain.sh` (always `--user-only`),
 `device-run.sh` (build, install, launch, logs, `--lldb`, `--console`,
 `--symbolicate`) and `ship.sh` (an App Store `.ipa`, `--upload` to

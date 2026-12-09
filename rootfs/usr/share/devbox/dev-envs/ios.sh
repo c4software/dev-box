@@ -13,7 +13,10 @@ fixes not released upstream yet (a few minutes, the first time), and installs
 rcodesign, ipsw and pymobiledevice3 (a venv in ~/pymobile3-venv). Once the
 SDK is in, it adds what the SDK of xtool lacks: the SwiftData and #Predicate
 macros, and Linux stand-ins for actool, ibtool, xcstringstool and momc, so
-asset catalogs, storyboards and string catalogs build. Its scripts are on the
+asset catalogs, storyboards and string catalogs build, and CocoaPods for
+Flutter plugins that only have a podspec (a portable Ruby in the clone, pod
+in ~/.local/bin; OMARCHY_APPLE_COCOAPODS=0 skips it, install-toolchain.sh
+--cocoapods adds it later). Its scripts are on the
 PATH: install-toolchain.sh, device-run.sh (build, install, launch, logs,
 lldb, crash reports) and ship.sh (an App Store .ipa, TestFlight). Flutter
 apps and the experimental mode without an Xcode download are in the clone.
@@ -28,9 +31,9 @@ direct lldb and lldb-dap calls go through wrappers in ~/.local/bin, and
 ~/.lldbinit leaves address randomization on (seccomp refuses turning it off
 inside a container). There is no simulator: an app runs on a real device. linux x86_64 only. Run it again
 after an image update to move to the release the image pins. A removal takes
-out the clone, xtool, rcodesign, ipsw, the venv and the Python of lldb, and
+out the clone, xtool, rcodesign, ipsw, CocoaPods, the venv and the Python of lldb, and
 leaves swift, python, the SDK (~/.swiftpm/swift-sdks and its cache
-~/.cache/xtool), the Apple sign-in of xtool (~/.local/share/xtool) and the
+~/.cache/xtool), the Apple sign-in of xtool (~/.config/xtool) and the
 pairing records of pymobiledevice3 (~/.pymobiledevice3, and
 ~/.local/share/pymobiledevice3 for Wi-Fi) in place.
 
@@ -61,7 +64,7 @@ next_steps() {
 # whose xtool pin is xtool main (RCodesign, xtool-org/xtool#432, stdin that is
 # a file or /dev/null since #375) plus the fork fixes.
 OAD_REPO="https://github.com/joshuaswarren/omarchy-apple-dev"
-OAD_REF="v0.4.8"
+OAD_REF="v0.4.10"
 OAD_DIR="$HOME/.local/share/omarchy-apple-dev"
 OAD_BIN="$HOME/.local/bin"
 # The scripts of the clone put on the PATH, through a wrapper each.
@@ -189,7 +192,7 @@ write_wrappers() {
     extra=""
     [ "$name" = install-toolchain.sh ] && extra='
 case " $* " in
-*" --repair "* | *" --curses-compat "* | *" --mode-help "*) ;;
+*" --repair "* | *" --curses-compat "* | *" --mode-help "* | *" --cocoapods "*) ;;
 *) set -- --user-only "$@" ;;
 esac'
     [ "$name" = device-run.sh ] && extra="
@@ -277,10 +280,14 @@ uninstall() {
   "$OAD_LIB"/*) rm -f "$OAD_BIN/xtool" ;;
   esac
   rm -f "$OAD_BIN/rcodesign" "$OAD_BIN/ipsw"
+  # CocoaPods lives in the clone (cocoapods/ruby, gems, bin); pod is a link to it.
+  case "$(readlink "$OAD_BIN/pod" 2>/dev/null)" in
+  "$OAD_DIR"/*) rm -f "$OAD_BIN/pod" ;;
+  esac
   rm -rf "$OAD_DIR" "$OAD_LIB" "$OAD_CACHE" "$OAD_VENV"
   dev-box-pkg drop "${OAD_PACKAGES[@]}"
   log "swift and python stay: devbox dev-env --remove swift python."
   log "left in place: the iOS SDK (~/.swiftpm/swift-sdks) and its cache (~/.cache/xtool),"
-  log "the Apple sign-in of xtool (~/.local/share/xtool), the pairing records of"
+  log "the Apple sign-in of xtool (~/.config/xtool), the pairing records of"
   log "pymobiledevice3 (~/.pymobiledevice3) and the Wi-Fi ones (~/.local/share/pymobiledevice3)."
 }

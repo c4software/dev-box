@@ -105,6 +105,8 @@ iPhone and iPad apps: what is left after devbox dev-env ios
      ASC_ISSUER_ID, ASC_KEY_ID) and the app created once in App Store
      Connect. Flutter apps: devbox dev-env flutter, devbox pkg add llvm, then
      flutter/README.md of the clone, ~/.local/share/omarchy-apple-dev.
+     Plugins that only have a podspec need pod, which install-toolchain.sh
+     adds once the SDK is in (install-toolchain.sh --cocoapods otherwise).
 
   5. A newer Swift, later
      swift is pinned: devbox dev-env --remove swift, then devbox dev-env ios,
